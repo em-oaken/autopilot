@@ -3,7 +3,7 @@ from app.experiment import Experiment
 
 def main():
     exp = Experiment()
-    exp.simulate()
+    exp.orchestrate()
 
 
 if __name__ == "__main__":

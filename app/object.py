@@ -1,14 +1,12 @@
 from shapely.geometry import Point
 import math
 
-from itertools import product
-
 from app.track import Track
 from .parameter_profile import ParameterProfile
 
 
 class Object:
-    def __init__(self, dt, track: Track, id: int):
+    def __init__(self, dt, track: Track, id: int, mutate_from: Object = None):
         self.dt = dt  # time step in seconds
         self.track = track
         self.id = id
@@ -18,9 +16,12 @@ class Object:
         self.velocity = Point([0.0, 0.0])  # m/s
 
         self.n_signals = len(self.get_signals())
-        self.parameter_profile = ParameterProfile(dimension=2*self.n_signals)
+        if mutate_from is not None:
+            self.parameter_profile = mutate_from.mutate()
+        else:
+            self.parameter_profile = ParameterProfile(dimension=2*self.n_signals)
     
-
+    
     def go(self, stop_distance=2.0):
         # Object will move forward until getting too far away from the track
         while True:
@@ -38,8 +39,8 @@ class Object:
 
             if self.track.track.distance(self.position) > stop_distance:
                 break
-        print(f'Object {self.id} stopped at position ({self.position.x:.2f}, {self.position.y:.2f})'
-              f' after {len(self.position_h)} steps. Score: {self.get_score():.2f}')
+        # print(f'Object {self.id} stopped at position ({self.position.x:.2f}, {self.position.y:.2f})'
+        #       f' after {len(self.position_h)} steps. Score: {self.get_score():.2f}')
     
 
     def compute_acceleration(self):
@@ -90,7 +91,7 @@ class Object:
     def get_score(self):
         # Score could be based on how far along the track the object got
         score = (
-            self.track.track.project(self.position)/self.track.track.length \
+            self.track.track.project(self.position)/self.track.track.length
             - self.track.track.interpolate(self.track.track.length).distance(self.position)
             - len(self.position_h) * 0.01  # penalize for time taken
         )
