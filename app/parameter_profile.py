@@ -12,7 +12,7 @@ class ParameterProfile:
         for i in range(self.dimension):
             if np.random.rand() < mutation_rate:
                 new_profile.values[i] += np.random.uniform(-mutation_strength, mutation_strength)
-                new_profile.values[i] = np.clip(new_profile.values[i], -1.0, 1.0)
+                # new_profile.values[i] = np.clip(new_profile.values[i], -1.0, 1.0)
         return new_profile
     
     def __repr__(self):
