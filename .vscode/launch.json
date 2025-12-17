@@ -21,6 +21,24 @@
             "console": "integratedTerminal",
             "justMyCode": false,
             "stopOnEntry": false
+        },
+        {
+            "name": "Debug pytest: Current File",
+            "type": "debugpy",
+            "request": "launch",
+            "module": "pytest",
+            "args": ["${file}"],
+            "console": "integratedTerminal",
+            "justMyCode": true
+        },
+        {
+            "name": "Debug pytest: ParameterProfile repr",
+            "type": "debugpy",
+            "request": "launch",
+            "module": "pytest",
+            "args": ["tests/test_parameter_profile.py::test_repr_has_expected_format", "-q"],
+            "console": "integratedTerminal",
+            "justMyCode": true
         }
     ]
 }
