@@ -5,6 +5,23 @@ from app.track import Track
 from .parameter_profile import ParameterProfile
 
 
+# Basic vector operations
+def vector_length(vector: Point):
+    return math.sqrt(vector.x**2 + vector.y**2)
+
+def dot_product(v1: Point, v2: Point):
+    return v1.x * v2.x + v1.y * v2.y
+
+def get_angle(v1: Point, v2: Point):
+    v1_length, v2_length = vector_length(v1), vector_length(v2)
+    if v1_length == 0 or v2_length == 0:
+        return 0.0
+    dot_product_top = max(-1.0, min(1.0, dot_product(v1, v2)))  # arccos defined on [-1 ... +1]
+    angle = math.acos(dot_product_top / (v1_length * v2_length))
+    return angle
+
+
+
 class Object:
     def __init__(self, dt, track: Track, id: int, mutate_from: Object = None):
         self.dt = dt  # time step in seconds
@@ -60,39 +77,15 @@ class Object:
         
         # 3. Angle of velocity vector compared to track direction
         closest_point = self.track.track.interpolate(self.track.track.project(self.position))
-        epsilon = 0.01  # small distance for numerical differentiation
-        next_point = self.track.track.interpolate(
-            min(self.track.track.project(self.position) + epsilon, self.track.track.length)
-        )
-        
-        # Track direction vector
-        track_dx, track_dy = next_point.x - closest_point.x, next_point.y - closest_point.y
-        track_length = math.sqrt(track_dx**2 + track_dy**2)
-        
-        if track_length > 0:
-            track_dx /= track_length
-            track_dy /= track_length
-        else:
-            track_dx, track_dy = 0.0, 0.0  # default direction if no movement
-        
-        # Velocity vector
-        vel_length = math.sqrt(self.velocity.x**2 + self.velocity.y**2)
-        if vel_length > 0:
-            vel_dx, vel_dy = self.velocity.x / vel_length, self.velocity.y / vel_length
-            dot_product = vel_dx * track_dx + vel_dy * track_dy  # Angle between velocity and track direction using dot product
-            dot_product = max(-1.0, min(1.0, dot_product))  # Clamp to avoid numerical issues
-            velocity_angle_to_track = math.acos(dot_product)
-        else:
-            velocity_angle_to_track = 0.0  # no velocity, no angle
+        track_direction = self.track.get_track_direction_vector(closest_point)
+        velocity_angle_to_track = get_angle(self.velocity, track_direction)
         
         return [start_signal, distance_to_track, velocity_angle_to_track]
+    
+
+    
 
 
-    def get_score(self):
-        # Score could be based on how far along the track the object got
-        score = (
-            self.track.track.project(self.position)/self.track.track.length
-            - self.track.track.interpolate(self.track.track.length).distance(self.position)
-            - len(self.position_h) * 0.01  # penalize for time taken
-        )
-        return score
+
+
+    

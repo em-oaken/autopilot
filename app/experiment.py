@@ -17,8 +17,8 @@ class Experiment:
         self.latest_id = 0
     
 
-    def orchestrate(self):
-        while self.generation < 100:
+    def orchestrate(self, ngen=100):
+        while self.generation < ngen:
             self.setup_nextgen()
             self.simulate()
             self.learn()
@@ -78,7 +78,17 @@ class Experiment:
                 self.latest_generation_scores,
                 columns=['gen', 'id', 'prm_profile', 'score', 'object']
                 )
-        
+    
+
+    def get_score(self, object: Object):
+        # Score could be based on how far along the track the object got
+        score = (
+            self.track.track.project(object.position)/self.track.track.length
+            - self.track.track.interpolate(self.track.track.length).distance(object.position)
+            - len(object.position_h) * 0.01  # penalize for time taken
+        )
+        return score
+    
         
     
 
