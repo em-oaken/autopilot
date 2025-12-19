@@ -16,9 +16,8 @@ def get_angle(v1: Point, v2: Point):
     v1_length, v2_length = vector_length(v1), vector_length(v2)
     if v1_length == 0 or v2_length == 0:
         return 0.0
-    dot_product_top = max(-1.0, min(1.0, dot_product(v1, v2)))  # arccos defined on [-1 ... +1]
-    angle = math.acos(dot_product_top / (v1_length * v2_length))
-    return angle
+    cos_angle = dot_product(v1, v2)/(v1_length*v2_length)
+    return math.acos(cos_angle)
 
 
 
@@ -42,22 +41,17 @@ class Object:
     def go(self, stop_distance=2.0):
         # Object will move forward until getting too far away from the track
         while True:
-            # if (len(self.position_h) -1) % 50 == 0:
-                # print(f"Object {self.id} at position {self.position.x:.2f}, {self.position.y:.2f}, distance to track {self.track.track.distance(self.position):.2f}")
             acc_x, acc_y = self.compute_acceleration()
 
             self.position = Point([self.position.x + self.velocity.x*self.dt,
                                    self.position.y + self.velocity.y*self.dt])
             self.position_h.append(self.position)
             
-            
             self.velocity = Point([self.velocity.x + acc_x*self.dt,
                                    self.velocity.y + acc_y*self.dt])
 
             if self.track.track.distance(self.position) > stop_distance:
                 break
-        # print(f'Object {self.id} stopped at position ({self.position.x:.2f}, {self.position.y:.2f})'
-        #       f' after {len(self.position_h)} steps. Score: {self.get_score():.2f}')
     
 
     def compute_acceleration(self):
@@ -82,10 +76,5 @@ class Object:
         
         return [start_signal, distance_to_track, velocity_angle_to_track]
     
-
-    
-
-
-
 
     
