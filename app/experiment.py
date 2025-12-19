@@ -61,7 +61,7 @@ class Experiment:
 
 
     def learn(self):
-        self.latest_generation_scores = [(self.generation, object.id, object.parameter_profile, object.get_score(), object) for object in self.objects]
+        self.latest_generation_scores = [(self.generation, object.id, object.parameter_profile, self.get_score(object), object) for object in self.objects]
         if self.all_objects_created is not None:
             self.all_objects_created = pd.concat(
                 [
@@ -89,6 +89,42 @@ class Experiment:
         )
         return score
     
+    def export_generation_best_routes(self, base_name: str):
+        """
+        Export the best route for each generation to a single CSV file.
+        
+        Writes one consolidated file named "{base_name}.csv" with columns
+        [gen, x, y], where each row is a point from the best-scoring object's
+        route for that generation.
+        """
+        if self.all_objects_created is None or self.all_objects_created.empty:
+            print('No data to export: run orchestrate() or learn() first.')
+            return
+        
+        rows = []
+        gens = sorted(self.all_objects_created['gen'].unique())
+        for gen in gens:
+            gen_df = self.all_objects_created[self.all_objects_created['gen'] == gen]
+            if gen_df.empty:
+                continue
+            best_idx = gen_df['score'].idxmax()
+            best_row = gen_df.loc[best_idx]
+            best_obj: Object = best_row['object']
+
+            # Normalize route points to (x, y) and include generation
+            for pt in getattr(best_obj, 'position_h', []):
+                try:
+                    # Shapely Point
+                    x, y = pt.x, pt.y
+                except AttributeError:
+                    # Tuple/list like (x, y)
+                    x, y = float(pt[0]), float(pt[1])
+                rows.append({'gen': gen, 'x': x, 'y': y})
+
+        consolidated_df = pd.DataFrame(rows, columns=['gen', 'x', 'y'])
+        filename = f"{base_name}.csv"
+        consolidated_df.to_csv(filename, index=False)
+        print(f'Exported best routes for all generations -> {filename}')
         
     
 
