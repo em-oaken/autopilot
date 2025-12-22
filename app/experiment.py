@@ -18,7 +18,7 @@ class Experiment:
         self.record_cols = ['gen', 'id', 'score', 'config', 'object']
         self.latest_gen = None
         self.latest_gen_df = None
-        self.all_gens = []
+        self.all_gens_df = []
 
         self.latest_id = 0
         # lineage edges between generations: (src_gen, src_id, dst_gen, dst_id)
@@ -75,7 +75,7 @@ class Experiment:
 
     def learn(self):
         self.latest_gen = [(self.generation, object.id, self.get_score(object), object.config, object) for object in self.objects]
-        self.all_gens += self.latest_gen
+        self.all_gens_df += self.latest_gen
         self.latest_gen_df = pd.DataFrame(self.latest_gen, columns=self.record_cols)
     
 
@@ -89,8 +89,8 @@ class Experiment:
         return score
     
 
-    def close(self, fname=str|None):
-        self.all_gens_df = pd.DataFrame(self.all_gens, columns=self.record_cols)
+    def close(self, fname:str|None = None):
+        self.all_gens_df = pd.DataFrame(self.all_gens_df, columns=self.record_cols)
 
         if fname is not None:
             self.export_generation_best_routes(fname)

@@ -6,7 +6,7 @@ import pytest
 from shapely.geometry import Point
 
 from app.experiment import Experiment
-from app.parameter_profile import ParameterProfile
+from app.config import Config
 from app.object import Object
 
 
@@ -39,8 +39,9 @@ def test_learn_builds_dataframe_with_expected_columns():
         obj.position = Point(10.0 * (idx + 1), 0.0)
         obj.position_h = [obj.position] * (idx + 2)  # varying time penalty
     exp.learn()
+    exp.close()
 
-    assert isinstance(exp.all_objects_created, pd.DataFrame)
-    assert set(exp.all_objects_created['gen'].tolist()) == {1}
-    assert exp.all_objects_created['score'].apply(np.isfinite).all()
+    assert isinstance(exp.all_gens_df, pd.DataFrame)
+    assert set(exp.all_gens_df['gen'].tolist()) == {1}
+    assert exp.all_gens_df['score'].apply(np.isfinite).all()
 

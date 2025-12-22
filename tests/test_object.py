@@ -59,7 +59,7 @@ def test_object_init_defaults_and_signals_initial():
 
     # Parameter profile sized to 2 * n_signals
     assert obj.n_signals == len(sig)
-    assert obj.parameter_profile.dimension == 2 * obj.n_signals
+    assert obj.config.dimension == 2 * obj.n_signals
 
 
 def test_compute_acceleration_matches_implemented_formula():
@@ -69,13 +69,13 @@ def test_compute_acceleration_matches_implemented_formula():
     obj.get_signals = lambda: [1.0, 2.0, 3.0]
 
     # Set parameter values
-    obj.parameter_profile.values = np.array([
+    obj.config.values = np.array([
         0.1, 0.2, 0.3,
         -1.0, 0.0, 2.0
     ])
 
-    ax_expected = sum([s*prm for s in obj.get_signals() for prm in obj.parameter_profile.values[:obj.n_signals]])
-    ay_expected = sum([s*prm for s in obj.get_signals() for prm in obj.parameter_profile.values[obj.n_signals:]])
+    ax_expected = sum([s*prm for s in obj.get_signals() for prm in obj.config.values[:obj.n_signals]])
+    ay_expected = sum([s*prm for s in obj.get_signals() for prm in obj.config.values[obj.n_signals:]])
 
     ax, ay = obj.compute_acceleration()
     assert math.isclose(ax, ax_expected, rel_tol=0, abs_tol=1e-12)
@@ -89,7 +89,7 @@ def test_go_moves_off_track_and_stops():
     obj.get_signals = lambda: [1.0, 2.0, 3.0]
 
     # Object will move along the Y axis away from the track
-    obj.parameter_profile.values = np.array([
+    obj.config.values = np.array([
         0.0, 0.0, 0.0,
         1.0, 0.0, 0.0
     ])
