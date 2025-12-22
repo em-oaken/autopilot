@@ -2,7 +2,7 @@ from shapely.geometry import Point
 import math
 
 from app.track import Track
-from .parameter_profile import ParameterProfile
+from .config import Config
 
 
 # Basic vector operations
@@ -26,6 +26,7 @@ class Object:
         self.dt = dt  # time step in seconds
         self.track = track
         self.id = id
+        self.parent_id = None
 
         self.position = self.track.track.interpolate(0)  # starting at beginning of track
         self.position_h = [self.position]
@@ -33,9 +34,10 @@ class Object:
 
         self.n_signals = len(self.get_signals())
         if mutate_from is not None:
-            self.parameter_profile = mutate_from.mutate()
+            self.parent_id = mutate_from.id
+            self.config = mutate_from.config.mutate()
         else:
-            self.parameter_profile = ParameterProfile(dimension=2*self.n_signals)
+            self.config = Config(dimension=2*self.n_signals)
     
     
     def go(self, stop_distance=2.0):
@@ -55,9 +57,10 @@ class Object:
     
 
     def compute_acceleration(self):
+        # FIXME: translate this acceleration in local reference frame towards track reference frame
         signals = self.get_signals()
-        acc_x = sum([signal * prm for signal in signals for prm in self.parameter_profile.values[:self.n_signals]])
-        acc_y = sum([signal * prm for signal in signals for prm in self.parameter_profile.values[self.n_signals:]])
+        acc_x = sum([signal * prm for signal in signals for prm in self.config.values[:self.n_signals]])
+        acc_y = sum([signal * prm for signal in signals for prm in self.config.values[self.n_signals:]])
         return acc_x, acc_y
 
 
