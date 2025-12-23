@@ -11,7 +11,8 @@ class Config:
         new_profile.values = np.copy(self.values)
         for i in range(self.dimension):
             if np.random.rand() < mutation_rate:
-                new_profile.values[i] += np.random.uniform(-mutation_strength, mutation_strength)
+                # new_profile.values[i] += np.random.uniform(-mutation_strength, mutation_strength)
+                new_profile.values[i] += np.random.normal(0, mutation_strength)
         return new_profile
     
     def __repr__(self):

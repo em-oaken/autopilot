@@ -6,13 +6,13 @@ import pandas as pd
 
 
 class Experiment:
-    def __init__(self, n_objects=10, dt=0.01, pick_top_percent=0.2):
+    def __init__(self, n_objects=10, dt=0.01, pick_top_percent=0.2, track_name: str = 'default'):
         self.dt = dt  # time step in seconds
         self.n_objects = n_objects
         self.generation = 0
         self.new_objects_per_gen = 0.2
         self.pick_top_percent = pick_top_percent
-        self.track = Track()
+        self.track = Track(name=track_name)
 
         # Records
         self.record_cols = ['gen', 'id', 'score', 'config', 'object']
@@ -65,6 +65,10 @@ class Experiment:
                 new_object = Object(dt=self.dt, track=self.track, id=self.make_id(), mutate_from=parent_obj)
                 self.objects.append(new_object)
                 self.lineage_edges.append((src_gen, parent_obj.id, self.generation, new_object.id))  # Add lineage
+        
+        print(f'Setup generation {self.generation} with {len(self.objects)} objects:')
+        for obj in self.objects:
+            print(f'  Object ID {obj.id}, Config: {obj.config.values}')
     
 
     def simulate(self):
