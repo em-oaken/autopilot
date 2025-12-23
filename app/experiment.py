@@ -97,7 +97,7 @@ class Experiment:
             if d > threshold:
                 excess_sum += (d - threshold)**2
         # Scale by dt to approximate continuous accumulation over time
-        offtrack_penalty = excess_sum * object.dt
+        offtrack_penalty = excess_sum * object.dt * 0.01
 
         score = progress - end_dist - time_penalty - offtrack_penalty
         return score
