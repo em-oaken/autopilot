@@ -84,12 +84,22 @@ class Experiment:
     
 
     def get_score(self, object: Object):
-        # Score based on how far along the track the object got
-        score = (
-            self.track.track.project(object.position)/self.track.track.length
-            - self.track.track.interpolate(self.track.track.length).distance(object.position)
-            - len(object.position_h) * 0.01  # penalize for time taken
-        )
+        # Base score: progress along the track minus distance to end and time penalty
+        progress = self.track.track.project(object.position)/self.track.track.length
+        end_dist = self.track.track.interpolate(self.track.track.length).distance(object.position)
+        time_penalty = len(object.position_h) * 0.01
+
+        # Cumulative off-track penalty: only the portion beyond 1.5 distance counts
+        threshold = 1.5
+        excess_sum = 0.0
+        for p in getattr(object, 'position_h', []):
+            d = self.track.track.distance(p)
+            if d > threshold:
+                excess_sum += (d - threshold)**2
+        # Scale by dt to approximate continuous accumulation over time
+        offtrack_penalty = excess_sum * object.dt
+
+        score = progress - end_dist - time_penalty - offtrack_penalty
         return score
     
 
